@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Groceries on cloth, today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+.linen{background:#efede5 url(/_blob/149f165ec28a3220cfce973f28bcd284) 0 0/128px}
+.beet{background:#681c42 url(/_blob/8bd4d8a288126a79c4420a280f3290fc) 0 0/128px}
+.eggs{background:url(/_blob/8e4c16363f2461d48baf1cb5053fadd0) -3px 0/15.4px 22px repeat-x}
+.lay{box-shadow:0 1px 1px rgba(42,20,10,.35),0 3px 6px rgba(42,20,10,.25)}
+.drop{filter:drop-shadow(0 1px 1px rgba(42,20,10,.45))}
+.bite{border-radius:5px 0 0 5px;mask:radial-gradient(circle 6px at 100% 24%,#0000 94%,#000),radial-gradient(circle 6.5px at 100% 78%,#0000 94%,#000);mask-composite:intersect}
+.turned,.binned{border-radius:5px 9px 8px 5px}
+.binned img:first-child{filter:saturate(.7) brightness(.72)}
+.goes{border-radius:5px 0 0 5px;mask:linear-gradient(90deg,#000 84%,#0000)}
+.pour{border-radius:5px;box-shadow:inset 0 0 0 1px #9fb0c0}
+button:focus-visible,textarea:focus-visible{outline:3px solid #2b662f;outline-offset:2px}
+@property --a{syntax:"<angle>";inherits:false;initial-value:360deg}
+.kick{animation:kick .8s ease-out}
+.pour-in{animation:pourin .5s cubic-bezier(.35,.1,.25,1)}
+@keyframes pourin{from{transform:translate(-12px,46px) rotate(-16deg) scale(1.5)}60%{transform:translate(-2px,9px) rotate(-7deg) scale(1.4)}to{transform:none}}
+@keyframes kick{0%,52%{transform:none}66%{transform:scale(1.2)}80%{transform:scale(.95)}92%{transform:scale(1.04)}}
+.ink{background:linear-gradient(currentColor 0 0) 0 56%/0 2px no-repeat;transition:background-size .32s .1s cubic-bezier(.5,0,.2,1)}
+.struck{background-size:100% 2px}
+.packed{animation:packed .42s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes packed{to{transform:translateX(60px);opacity:0}}
+.sew{mask:conic-gradient(from -80deg,#000 var(--a),#0000 0);animation:sew .85s cubic-bezier(.4,0,.3,1)}
+@keyframes sew{from{--a:0deg}}
+.eaten .lay{animation:gulp .5s .35s cubic-bezier(.5,0,.8,.4) forwards}
+.eaten>span:nth-of-type(2) .lay{animation-delay:.48s}.eaten>span:nth-of-type(3) .lay{animation-delay:.6s}
+@keyframes gulp{25%{transform:scale(1.14)}to{transform:scale(0)}}
+.rise{animation:rise .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.eat{animation:eat .72s linear forwards}
+@keyframes eat{0%,12%{clip-path:inset(-3px 0 -3px -3px)}13%,38%{clip-path:inset(-3px 34% -3px -3px)}39%,66%{clip-path:inset(-3px 67% -3px -3px)}67%,to{clip-path:inset(-3px 104% -3px -3px)}}
+.rot{animation:rot .88s ease-in forwards}
+@keyframes rot{45%{filter:sepia(.7) brightness(.45);transform:none;opacity:1}58%{filter:sepia(.7) brightness(.45);transform:rotate(3deg)}to{filter:sepia(.7) brightness(.4);transform:translateY(30px) rotate(9deg);opacity:0}}
+.grow{animation:grow .62s cubic-bezier(.3,.9,.3,1)}
+@keyframes grow{from{clip-path:inset(-3px 100% -3px -3px)}to{clip-path:inset(-3px -3px -3px -3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="linen" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; color: #2a2320; font-family: Commissioner, system-ui, sans-serif; font-size: 16px; line-height: 1.35; display: flex; flex-direction: column">
+  <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none">
+    <sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+      <div class="beet" style="color: #ffffff; padding: 24px 22px 24px">
+        <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; color: #ecd3df"><span>Wednesday 30 December</span><span>Example data</span></div>
+        <div style="font-size: 17px; font-weight: 500; margin-top: 24px">Cook tonight</div>
+        <h1 class="{{ heroIn }}" style="margin: 3px 0 0; font-size: 40px; font-weight: 700; line-height: 1.04; letter-spacing: -.015em">{{ next.name }}</h1>
+        <div style="font-size: 17px; margin-top: 10px; max-width: 325px">{{ next.why }}</div>
+        <div class="{{ plate }}" style="display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px">
+          <sc-for list="{{ next.uses }}" as="c" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500"><sc-if value="{{ c.has }}" hint-placeholder-val="{{ true }}"><span class="lay" style="flex: none; display: block; width: 34px; height: 34px; border-radius: 50%; overflow: hidden"><img src="{{ c.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ c.fit }}"></span></sc-if><sc-if value="{{ c.miss }}" hint-placeholder-val="{{ false }}"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="flex: none"><circle cx="17.0" cy="17.0" r="15.0" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 3.6" stroke-linecap="round"></circle></svg></sc-if><span>{{ c.name }}</span></span></sc-for>
+        </div>
+        <button type="button" onClick="{{ cook }}" class="linen lay" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 20px; min-height: 56px; color: #681c42; font-size: 18px; font-weight: 700"><svg class="{{ cookSew }}" aria-hidden="true" style="position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#681c42" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ cookLabel }}</button>
+      </div>
+      <div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div>
+      <div style="padding: 14px 22px 16px">
+        <h2 style="margin: 0 0 2px; font-size: 17px; font-weight: 700">Your three meals</h2>
+        <sc-for list="{{ meals }}" as="m" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; min-height: 52px; border-bottom: 1px solid #cfcabb"><span style="display: flex; gap: 4px"><sc-for list="{{ m.uses }}" as="c" hint-placeholder-count="2"><sc-if value="{{ c.has }}" hint-placeholder-val="{{ true }}"><span class="lay" style="flex: none; display: block; width: 24px; height: 24px; border-radius: 50%; overflow: hidden"><img src="{{ c.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ c.fit }}"></span></sc-if><sc-if value="{{ c.miss }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><circle cx="12.0" cy="12.0" r="10.0" fill="none" stroke="#a01f2c" stroke-width="2" stroke-dasharray="5 3.6" stroke-linecap="round"></circle></svg></sc-if></sc-for></span><span style="font-size: 16px; line-height: 1.2">{{ m.name }}</span><span style="font-weight: 600; font-size: 15px; color: {{ m.ink }}; text-align: right; max-width: 104px; line-height: 1.2">{{ m.state }}</span></div>
+        </sc-for>
+        <h2 style="margin: 18px 0 10px; font-size: 17px; font-weight: 700">Snacks in the house</h2>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 15px; font-weight: 500; text-align: center">
+          <sc-for list="{{ snackList }}" as="c" hint-placeholder-count="4"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><sc-if value="{{ c.has }}" hint-placeholder-val="{{ true }}"><span class="lay" style="flex: none; display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden"><img src="{{ c.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ c.fit }}"></span></sc-if><sc-if value="{{ c.miss }}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="flex: none"><circle cx="22.0" cy="22.0" r="20.0" fill="none" stroke="#a01f2c" stroke-width="2" stroke-dasharray="5 3.6" stroke-linecap="round"></circle></svg></sc-if><span>{{ c.name }}</span></span></sc-for>
+        </div>
+        <div style="margin-top: 8px; color: #a01f2c; font-weight: 600; text-align: right">{{ snackGap }}</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isStock }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 22px 22px 10px">
+        <h1 style="margin: 0; font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em">{{ stockTitle }}</h1>
+        <div style="margin-top: 5px; color: #5c564f">How many days each food has left. Tap one to change it.</div>
+        <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 58px; column-gap: 10px; margin-top: 12px; font-size: 13px; font-weight: 500; color: #5c564f">
+          <span></span><span style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))"><span>We</span><span>Th</span><span>Fr</span><span style="color: #681c42; font-weight: 700">Sa</span><span>Su</span><span>Mo</span><span>Tu</span></span><span></span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+          <div>
+            <button type="button" onClick="{{ r.toggle }}" aria-expanded="{{ r.open }}" style="font: inherit; color: inherit; cursor: pointer; width: 100%; height: 46px; padding: 0; border: 0; background: transparent; box-shadow: inset 0 -1px 0 #cfcabb; display: grid; grid-template-columns: 96px minmax(0, 1fr) 58px; column-gap: 10px; align-items: center; text-align: left">
+              <span style="font-size: 16px; font-weight: 600">{{ r.name }}</span>
+              <span style="position: relative; display: block; height: 46px">
+                <sc-if value="{{ r.shown }}" hint-placeholder-val="{{ true }}"><span class="{{ r.move }}" style="position: absolute; left: 0; top: 12px; height: 22px; width: {{ r.w }}">
+                  <sc-if value="{{ r.skin }}" hint-placeholder-val="{{ true }}"><span class="{{ r.end }}" style="position: relative; display: block; width: 100%; height: 22px; overflow: hidden"><img src="{{ r.src }}" alt="" style="position: absolute; left: 0; top: 0; height: 22px; width: 176px; max-width: none"><sc-if value="{{ r.turn }}" hint-placeholder-val="{{ false }}"><img src="{{ r.turnSrc }}" alt="" style="position: absolute; right: 0; top: 0; height: 22px; width: 25px"></sc-if></span></sc-if>
+                  <sc-if value="{{ r.egg }}" hint-placeholder-val="{{ false }}"><span class="eggs" style="display: block; width: 100%; height: 22px"></span></sc-if>
+                </span></sc-if>
+                <svg width="4" height="46" viewBox="0 0 4 46" aria-hidden="true" style="position: absolute; left: calc(42.86% - 2px); top: 0"><path d="M2.6 3.5V9.5M2.6 15V21M2.6 26.5V32.5M2.6 38V44" stroke="#2a2320" stroke-opacity=".35" stroke-width="2.6" stroke-linecap="round"></path><path d="M2 2.8V8.8M2 14.3V20.3M2 25.8V31.8M2 37.3V43.3" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"></path><path d="M2 2.8V8.8M2 14.3V20.3M2 25.8V31.8M2 37.3V43.3" stroke="#681c42" stroke-width="2.4" stroke-linecap="round"></path></svg>
+              </span>
+              <span style="font-size: 14px; font-weight: 500; text-align: right; color: {{ r.ink }}">{{ r.qty }}</span>
+            </button>
+            <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 10px 0 14px; border-bottom: 1px solid #cfcabb"><div style="margin-bottom: 10px">{{ r.note }}</div>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><button type="button" onClick="{{ r.full }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; min-height: 46px; background: rgba(255,255,255,.65); color: #681c42; font-weight: 600"><svg aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#681c42" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Restocked</button><button type="button" onClick="{{ r.used }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; min-height: 46px; background: rgba(255,255,255,.65); color: #681c42; font-weight: 600"><svg aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#681c42" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Ate it all</button><button type="button" onClick="{{ r.bin }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; min-height: 46px; background: rgba(255,255,255,.65); color: #a01f2c; font-weight: 600"><svg aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#a01f2c" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Binned it</button></div></div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <div style="display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin-top: 12px; font-size: 14px; font-weight: 500">
+          <span style="display: flex; align-items: center; gap: 7px"><span class="turned" style="position: relative; width: 28px; height: 16px; overflow: hidden"><img src="/_blob/1a3a88b88978c38d184dac307343ed57" alt="" style="position: absolute; left: 0; top: 0; width: 128px; height: 16px; max-width: none"><img src="/_blob/619f86c5637d292f33057cd5b1329fda" alt="" style="position: absolute; right: 0; top: 0; width: 22px; height: 16px"></span>Spoils</span>
+          <span style="display: flex; align-items: center; gap: 7px"><span class="bite" style="width: 28px; height: 16px; overflow: hidden"><img src="/_blob/60cac161e043908359907c2ea4b41980" alt="" style="width: 128px; height: 16px; max-width: none"></span>Eaten up</span>
+          <span style="display: flex; align-items: center; gap: 7px"><svg width="4" height="20" viewBox="0 0 4 20" aria-hidden="true"><path d="M2 2V8M2 13V18" stroke="#681c42" stroke-width="2.6" stroke-linecap="round"></path></svg>You shop</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBuy }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 22px 22px 0">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em">{{ buyTitle }}</h1><span style="font-size: 17px; font-weight: 600">{{ total }}</span></div>
+        <div style="margin-top: 8px">
+          <sc-for list="{{ buy }}" as="b" hint-placeholder-count="4">
+            <button type="button" class="{{ b.row }}" onClick="{{ b.tick }}" aria-pressed="{{ b.on }}" style="font: inherit; color: inherit; cursor: pointer; width: 100%; min-height: 74px; padding: 10px 0; border: 0; border-bottom: 1px solid #cfcabb; background: transparent; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; text-align: left">
+              <span style="position: relative; display: block; width: 40px; height: 40px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="20" cy="20" r="17.5" fill="rgba(255,255,255,.5)" stroke="#681c42" stroke-width="2.2" stroke-dasharray="6.5 4.5" stroke-linecap="round"></circle></svg><sc-if value="{{ b.on }}" hint-placeholder-val="{{ false }}"><span class="lay kick" style="position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden"><img class="pour-in" src="{{ b.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ b.fit }}"></span></sc-if></span>
+              <span><span style="display: block; font-size: 19px; font-weight: 600"><span class="ink {{ b.struck }}">{{ b.label }}</span></span><span style="display: block; font-size: 15px; color: #5c564f">{{ b.why }}</span></span>
+              <span style="font-weight: 500">{{ b.price }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ hasTicked }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ putAway }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 14px; min-height: 54px; background: #681c42; color: #ffffff; font-size: 17px; font-weight: 700"><svg aria-hidden="true" style="position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ putLabel }}</button></sc-if>
+        <div style="margin: 16px 0 18px"><span style="font-weight: 700">Leave out:</span> cheese, carrots, nuts. You have enough for the week.</div>
+      </div>
+      <div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div>
+      <div style="padding: 14px 22px 20px">
+        <label for="order" style="display: block; font-size: 17px; font-weight: 700">Ordered online?</label>
+        <div style="font-size: 15px; margin: 2px 0 10px; color: #5c564f">{{ inbox }}</div>
+        <textarea id="order" value="{{ text }}" onChange="{{ type }}" rows="3" placeholder="Paste the order here" style="font: inherit; color: inherit; width: 100%; box-sizing: border-box; border: 1.5px solid #8a8274; border-radius: 9px; padding: 11px 12px; background: #ffffff; resize: none; display: block"></textarea>
+        <button type="button" onClick="{{ save }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 10px; min-height: 50px; background: #681c42; color: #ffffff; font-weight: 700"><svg aria-hidden="true" style="position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Save order</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTrends }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 22px 22px 16px">
+        <h1 style="margin: 0; font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em">Last four weeks</h1>
+        <div style="margin-top: 5px; color: #5c564f">What your food covered, then three buying habits</div>
+        <div style="margin: 14px -22px 0"><div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25">{{ health.title }}</h2><span style="flex: none; text-align: right; line-height: 1"><span style="font-size: 38px; font-weight: 700; color: #681c42">{{ health.score }}</span><span style="display: block; font-size: 13px; margin-top: 3px">out of 100</span></span></div>
+        <div style="margin-top: 8px"><sc-for list="{{ health.low }}" as="p" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 44px; column-gap: 8px; align-items: center; height: 32px; font-size: 15px"><span style="line-height: 1.1">{{ p.name }}</span><span style="position: relative; display: block; height: 32px"><svg width="100%" height="20" aria-hidden="true" style="position: absolute; left: 0; top: 6px; overflow: visible"><rect x="1" y="1" width="99%" height="18" rx="5" fill="rgba(255,255,255,.5)" stroke="#a99f8c" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"></rect></svg><span class="drop" style="position: absolute; left: 0; top: 6px; height: 20px; width: {{ p.w }}"><span style="position: relative; display: block; height: 20px; overflow: hidden; border-radius: 5px"><img src="{{ p.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 182px; height: 20px; max-width: none"></span></span></span><span style="text-align: right; font-weight: 600; color: {{ p.ink }}">{{ p.pct }}</span></div></sc-for></div>
+        <button type="button" onClick="{{ health.c.tap }}" aria-pressed="{{ health.c.on }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 8px; min-height: 48px; background: {{ health.c.bg }}; color: {{ health.c.ink }}; font-weight: 700; transition: background .3s, color .3s"><svg class="{{ health.c.sew }}" aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="{{ health.c.line }}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ health.c.label }}</button><button type="button" onClick="{{ health.f.tap }}" aria-pressed="{{ health.f.on }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 8px; min-height: 48px; background: {{ health.f.bg }}; color: {{ health.f.ink }}; font-weight: 700; transition: background .3s, color .3s"><svg class="{{ health.f.sew }}" aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="{{ health.f.line }}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ health.f.label }}</button>
+        <button type="button" onClick="{{ health.toggle }}" aria-expanded="{{ health.open }}" style="font: inherit; cursor: pointer; width: 100%; min-height: 46px; margin-top: 6px; padding: 0; border: 0; background: transparent; color: #681c42; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 4px">{{ health.more }}</button>
+        <sc-if value="{{ health.open }}" hint-placeholder-val="{{ false }}"><div><sc-for list="{{ health.rest }}" as="p" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 44px; column-gap: 8px; align-items: center; height: 32px; font-size: 15px"><span style="line-height: 1.1">{{ p.name }}</span><span style="position: relative; display: block; height: 32px"><svg width="100%" height="20" aria-hidden="true" style="position: absolute; left: 0; top: 6px; overflow: visible"><rect x="1" y="1" width="99%" height="18" rx="5" fill="rgba(255,255,255,.5)" stroke="#a99f8c" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"></rect></svg><span class="drop" style="position: absolute; left: 0; top: 6px; height: 20px; width: {{ p.w }}"><span style="position: relative; display: block; height: 20px; overflow: hidden; border-radius: 5px"><img src="{{ p.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 182px; height: 20px; max-width: none"></span></span></span><span style="text-align: right; font-weight: 600; color: {{ p.ink }}">{{ p.pct }}</span></div></sc-for><div style="margin: 8px 0 2px; font-size: 14px; color: #5c564f">Share of the daily amount. Estimated from stock, receipts and photos, which covered 73% of the month. Not a medical test.</div></div></sc-if>
+        <sc-for list="{{ trends }}" as="t" hint-placeholder-count="3">
+          <div style="margin: 16px -22px 0"><div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div></div>
+          <h2 style="margin: 12px 0 8px; font-size: 19px; font-weight: 700; line-height: 1.25">{{ t.title }}</h2>
+          <sc-for list="{{ t.bars }}" as="b" hint-placeholder-count="2">
+            <div style="display: grid; grid-template-columns: 66px minmax(0, 1fr) 62px; column-gap: 8px; align-items: center; height: 31px; font-size: 15px"><span>{{ b.k }}</span>
+              <span style="display: block">
+                <sc-if value="{{ b.eggs }}" hint-placeholder-val="{{ false }}"><span class="drop" style="display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); height: 22px"><sc-for list="{{ b.eggs }}" as="e" hint-placeholder-count="10"><img src="{{ e.src }}" alt="" style="width: 22px; height: 22px; margin-left: -4px; max-width: none"></sc-for></span></sc-if>
+                <sc-if value="{{ b.src }}" hint-placeholder-val="{{ true }}"><span class="drop" style="display: block; width: {{ b.w }}"><span class="{{ b.cls }}" style="position: relative; display: block; height: 22px; overflow: hidden"><img src="{{ b.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 218px; height: 22px; max-width: none"><sc-if value="{{ b.turn }}" hint-placeholder-val="{{ false }}"><img src="{{ b.turnSrc }}" alt="" style="position: absolute; right: 0; top: 0; width: 80px; height: 22px"></sc-if></span></span></sc-if>
+              </span><span style="text-align: right; font-weight: 600; color: {{ b.ink }}">{{ b.v }}</span></div>
+          </sc-for>
+          <button type="button" onClick="{{ t.tap }}" aria-pressed="{{ t.on }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 9px; min-height: 48px; background: {{ t.bg }}; color: {{ t.ink }}; transition: background .3s, color .3s; font-weight: 700"><svg class="{{ t.sew }}" aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="{{ t.line }}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+  <div class="linen" style="position: relative; flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #b9b3a3; padding: 0 10px 14px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+      <button type="button" onClick="{{ t.go }}" aria-pressed="{{ t.on }}" style="position: relative; font: inherit; cursor: pointer; min-height: 54px; padding: 0; border: 0; background: transparent; color: {{ t.ink }}; font-size: 16px; font-weight: 600"><svg width="46" height="4" viewBox="0 0 46 4" aria-hidden="true" style="position: absolute; left: 50%; bottom: 6px; margin-left: -23px"><path d="M3 2H11M18 2H27M34 2H43" stroke="{{ t.bar }}" stroke-width="2.6" stroke-linecap="round"></path></svg>{{ t.label }}</button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["today","stock","buy","trends"],"default":"today"},"$preview":{"width":390,"height":844}}'>
+const FULL = {
+  Eggs: ['10', 5, 0], Apples: ['1 kg', 6, 0], Chicken: ['800 g', 2, 1], Milk: ['1 litre', 4, 0], Tomatoes: ['1 kg', 5, 1], Yoghurt: ['4 pots', 4, 0],
+  Cucumbers: ['4', 5, 1], Cheese: ['300 g', 7, 0], Carrots: ['1 kg', 7, 0], Nuts: ['400 g', 7, 0], Pasta: ['500 g', 7, 0], Buckwheat: ['800 g', 7, 0]
+};
+const NOTE = {
+  Eggs: 'Needed for the omelette.', Apples: 'One of your regular snacks.', Chicken: 'Raw, bought yesterday. Cook it or freeze it by tomorrow.', Milk: 'Needed for the omelette.',
+  Tomatoes: 'Getting soft. Tomato pasta uses them all.', Yoghurt: 'One of your regular snacks.', Cucumbers: 'No meal needs them. Good on the side.', Cheese: 'Needed for tomato pasta.',
+  Carrots: 'One of your regular snacks.', Nuts: 'One of your regular snacks.', Pasta: 'Enough for four more dinners.', Buckwheat: 'Enough for five more dinners.'
+};
+const MEALS = [['Chicken and buckwheat', ['Chicken', 'Buckwheat'], 'The chicken is only good until tomorrow.'], ['Tomato pasta', ['Pasta', 'Tomatoes', 'Cheese'], 'It uses up the tomatoes before they go soft.'], ['Omelette', ['Eggs', 'Milk'], 'Quick, and you have everything for it.']];
+const SNACKS = ['Yoghurt', 'Nuts', 'Carrots', 'Apples'];
+const G = '#2b662f', RED = '#a01f2c', BEET = '#681c42';
+const TEX = {"Apples": "/_blob/7c01d091028db5dae1e9d71a7e43be2e", "Buckwheat": "/_blob/b81edc3fd7f380bc152071d19eebd472", "Carrots": "/_blob/50ce10b57abeed0ab23d4d985cf7e456", "Cheese": "/_blob/f63e2b368ae5ac0e3ddd35f548013472", "Chicken": "/_blob/85d1c10bcbbca5adc72aa22f2ba2e375", "Cucumbers": "/_blob/6650db57b1e1d6cd5947e598681ffbeb", "Eggs": "/_blob/8e4c16363f2461d48baf1cb5053fadd0", "Milk": "/_blob/19dc966e183e344d32447e7ccd597d85", "Nuts": "/_blob/9320106e94320e5f5cf808272baf2d78", "Pasta": "/_blob/7f7448b27a789f0eb1d0c2cd4591bba5", "Tomatoes": "/_blob/1a3a88b88978c38d184dac307343ed57", "Yoghurt": "/_blob/60cac161e043908359907c2ea4b41980"};
+const TURN = '/_blob/619f86c5637d292f33057cd5b1329fda';
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: null, open: null, ticked: {}, cooked: {}, acc: {}, text: '', orders: 0,
+      stock: { Eggs: ['Out', 0, 0], Apples: ['Out', 0, 0], Milk: ['250 ml', 1, 0], Chicken: ['800 g', 2, 1], Tomatoes: ['1 kg', 3, 1], Yoghurt: ['2 pots', 2, 0], Cucumbers: ['2', 4, 1], Cheese: ['200 g', 7, 0], Carrots: ['800 g', 7, 0], Nuts: ['200 g', 7, 0], Pasta: ['400 g', 7, 0], Buckwheat: ['700 g', 7, 0] }
+    };
+  }
+  componentWillUnmount() { (this.timers || []).forEach(clearTimeout); }
+  later(fn, ms) {
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) fn(); else (this.timers = this.timers || []).push(setTimeout(fn, ms));
+  }
+  buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+  act(name, how, v, wait) {
+    if (this.state.act) return;
+    this.buzz(how === 'eat' ? [12, 90, 12, 90, 12] : 12);
+    if (how === 'grow') { this.setState((s) => ({ act: { name, how }, stock: { ...s.stock, [name]: v } })); this.later(() => this.setState({ act: null }), wait); return; }
+    this.setState({ act: { name, how } });
+    this.later(() => this.setState((s) => ({ act: null, open: null, stock: { ...s.stock, [name]: v } })), wait);
+  }
+  full(name) { return name === 'Eggs' && this.state.acc.eggs ? ['15', 7, 0] : name === 'Tomatoes' && this.state.acc.toms ? ['700 g', 5, 0] : FULL[name]; }
+  set(name, v) {
+    try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+    this.setState((s) => ({ stock: { ...s.stock, [name]: v } }));
+  }
+  renderVals() {
+    const s = this.state, st = s.stock, tab = s.tab || this.props.start || 'today';
+    const has = (n) => st[n][1] > 0;
+    const ready = (m) => m[1].every(has);
+    const next = MEALS.find((m) => ready(m) && !s.cooked[m[0]]) || MEALS.find(ready);
+    const order = Object.keys(st).sort((a, b) => st[a][1] - st[b][1]);
+    const short = order.filter((n) => st[n][1] < 3).length;
+    const PRICE = { Eggs: s.acc.eggs ? 1080 : 750, Apples: 790, Milk: 620, Yoghurt: 720, Chicken: 1950, Tomatoes: s.acc.toms ? 630 : 900, Cucumbers: 480, Cheese: 1400, Carrots: 300, Nuts: 1900, Pasta: 450, Buckwheat: 520 };
+    const list = order.filter((n) => st[n][1] === 0 || (st[n][1] < 3 && !st[n][2]));
+    const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0₸';
+    const ticked = list.filter((n) => s.ticked[n]);
+    const gone = SNACKS.filter((n) => !has(n)), have = SNACKS.filter(has);
+    const chip = (n) => ({ name: n, qty: st[n][0], has: has(n), miss: !has(n), src: TEX[n], fit: n === 'Eggs' ? 'contain' : 'cover' });
+    const tr = (k, title, bars, ask, done) => {
+      const on = !!s.acc[k];
+      return { title, bars, on, label: on ? done : ask, bg: on ? BEET : 'rgba(255,255,255,.6)', ink: on ? '#ffffff' : BEET, line: on ? '#ffffff' : BEET, sew: on ? 'sew' : '', tap: () => { this.buzz(12); this.setState((q) => ({ acc: { ...q.acc, [k]: !q.acc[k] } })); } };
+    };
+    return {
+      isToday: tab === 'today', isStock: tab === 'stock', isBuy: tab === 'buy', isTrends: tab === 'trends',
+      tabs: [['today', 'Today'], ['stock', 'Stock'], ['buy', 'Buy'], ['trends', 'Trends']].map(([k, label]) => ({ label, on: tab === k, bar: tab === k ? BEET : 'transparent', ink: tab === k ? BEET : '#5c564f', go: () => this.setState({ tab: k }) })),
+      next: next ? { name: next[0], why: next[2], uses: next[1].map(chip) } : { name: 'Nothing yet', why: 'Every meal is missing something. Check the Buy list.', uses: [] },
+      cookLabel: s.cooking ? 'Cooked' : 'I cooked it', cookSew: s.cooking ? 'sew' : '', plate: s.cooking ? 'eaten' : '', heroIn: s.fresh ? 'rise' : '',
+      cook: () => {
+        if (!next || s.cooking) return;
+        this.buzz(12);
+        const after = { 'Chicken and buckwheat': { Chicken: ['400 g', 2, 1] }, 'Tomato pasta': { Tomatoes: ['Out', 0, 0], Pasta: ['300 g', 7, 0] }, Omelette: { Eggs: [s.acc.eggs ? '12' : '7', s.acc.eggs ? 6 : 4, 0] } }[next[0]];
+        this.setState({ cooking: true });
+        this.later(() => { this.setState((q) => ({ cooking: false, fresh: true, cooked: { ...q.cooked, [next[0]]: true }, stock: { ...q.stock, ...after } })); this.later(() => this.setState({ fresh: false }), 600); }, 1050);
+      },
+      meals: MEALS.map((m) => {
+        const miss = m[1].filter((n) => !has(n));
+        return { name: m[0], uses: m[1].map(chip), state: miss.length ? 'Needs ' + miss.join(', ').toLowerCase() : s.cooked[m[0]] ? 'Cooked, still ready' : 'Ready', ink: miss.length ? RED : G };
+      }),
+      snackList: SNACKS.map(chip),
+      snackGap: gone.length ? gone.join(', ') + (gone.length === 1 && gone[0] === 'Yoghurt' ? ' has run out' : ' have run out') : '',
+      stockTitle: short + ' won’t last to Saturday',
+      rows: order.map((n) => {
+        const [qty, d, spoil] = st[n];
+        return {
+          name: n, qty, note: NOTE[n], open: s.open === n, w: d === 0 ? '0%' : (d / 7) * 100 + '%', src: TEX[n], egg: n === 'Eggs', skin: n !== 'Eggs', turn: spoil && d < 7, turnSrc: TURN, end: spoil ? 'turned' : d >= 7 ? 'goes' : 'bite', shown: d > 0, ink: d === 0 ? RED : '#2a2320',
+          toggle: () => this.setState({ open: s.open === n ? null : n }),
+          move: 'drop ' + (s.act && s.act.name === n ? s.act.how : ''),
+          full: () => this.act(n, 'grow', this.full(n), 650), used: () => this.act(n, d ? 'eat' : 'none', ['Out', 0, 0], d ? 760 : 0), bin: () => this.act(n, d ? 'rot' : 'none', ['Binned', 0, 0], d ? 900 : 0)
+        };
+      }),
+      buyTitle: list.length ? 'Buy ' + list.length + (list.length === 1 ? ' thing' : ' things') : 'Nothing to buy',
+      total: list.length ? 'about ' + money(list.reduce((a, n) => a + PRICE[n], 0)) : '',
+      buy: list.map((n) => {
+        const on = !!s.ticked[n], m = MEALS.find((x) => x[1].includes(n));
+        return { on, label: n + ', ' + this.full(n)[0], price: money(PRICE[n]), off: !on, src: TEX[n], fit: n === 'Eggs' ? 'contain' : 'cover', strike: on ? 'line-through' : 'none',
+          why: (has(n) ? 'Nearly out' : 'Out') + (m ? ', for ' + m[0].toLowerCase() : SNACKS.includes(n) ? ', a regular snack' : ''),
+          struck: on ? 'struck' : '', row: on && s.packing ? 'packed' : '', tick: () => { if (s.packing) return; this.buzz(12); this.setState((q) => ({ ticked: { ...q.ticked, [n]: !q.ticked[n] } })); } };
+      }),
+      hasTicked: ticked.length > 0,
+      putLabel: 'Put ' + ticked.length + ' in stock',
+      putAway: () => { const add = {}; ticked.forEach((n) => { add[n] = this.full(n); }); if (s.packing) return; this.buzz([12, 60, 12]); this.setState({ packing: true }); this.later(() => this.setState((q) => ({ packing: false, stock: { ...q.stock, ...add }, ticked: {} })), 430); },
+      text: s.text, type: (e) => this.setState({ text: e.target.value }),
+      inbox: s.orders ? s.orders + (s.orders === 1 ? ' order' : ' orders') + ' saved, waiting to be sorted' : 'Copy the order text from the app. It gets sorted later.',
+      save: () => { if (s.text.trim()) this.setState({ orders: s.orders + 1, text: '' }); },
+      health: (() => {
+        const c = tr('pep', '', [], 'Add 4 red peppers a week', 'Adding 4 red peppers a week'), f = tr('fish', '', [], 'Swap one chicken dinner for mackerel', 'Mackerel once a week');
+        const row = ([name, pct, food]) => ({ name, pct: pct + '%', w: Math.min(100, pct) + '%', src: TEX[food], ink: pct < 70 ? RED : pct < 90 ? '#8a5200' : G });
+        return { c, f, score: 85, title: 'Vitamin C and omega-3 are low', open: !!s.allFood, toggle: () => this.setState({ allFood: !s.allFood }), more: s.allFood ? 'Hide the other 13' : 'See the other 13: 4 a bit low, 9 fine',
+          low: [['Vitamin C', 18, 'Tomatoes'], ['Omega-3', 28, 'Eggs']].map(row).map((r, i) => i ? { ...r, src: TEX.Chicken } : r),
+          rest: [['Potassium', 76, 'Tomatoes'], ['Fruit and veg', 79, 'Apples'], ['Vitamin A', 85, 'Carrots'], ['Vitamin B12', 86, 'Milk'], ['Calcium', 101, 'Cheese'], ['Folate', 102, 'Cucumbers'], ['Zinc', 106, 'Buckwheat'], ['Iron', 115, 'Buckwheat'], ['Fibre', 124, 'Buckwheat'], ['Magnesium', 145, 'Nuts'], ['Riboflavin', 164, 'Milk'], ['Vitamin E', 191, 'Nuts'], ['Protein', 211, 'Chicken']].map(row) };
+      })(),
+      trends: [
+        tr('eggs', 'Ten eggs don’t last until you shop', [{ k: '10 eggs', eggs: Array(10).fill({ src: TEX.Eggs }), v: '5 days', ink: RED }, { k: '15 eggs', eggs: Array(15).fill({ src: TEX.Eggs }), v: '7.5 days', ink: '#2a2320' }], 'Buy 15 from now on', 'Buying 15 from now on'),
+        tr('toms', 'You bin a third of your tomatoes', [{ k: 'Eaten', w: '100%', src: TEX.Tomatoes, cls: 'bite', v: '2 kg', ink: '#2a2320' }, { k: 'Binned', w: '50%', src: TEX.Tomatoes, cls: 'binned', turn: true, turnSrc: TURN, v: '1 kg', ink: RED }], 'Buy 700 g, not 1 kg', 'Buying 700 g from now on'),
+        tr('milk', 'Your milk costs 11% more per litre', [{ k: '1 litre', w: '90%', src: TEX.Milk, cls: 'pour', v: '620 ₸', ink: '#2a2320' }, { k: '900 ml', w: '100%', src: TEX.Milk, cls: 'pour', v: '689 ₸', ink: RED }], 'Look for a full litre', 'Looking for a full litre')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
