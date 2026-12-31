@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Groceries</title>
+<meta name="description" content="What to cook, what is left, and what to buy.">
+<meta name="theme-color" content="#681c42">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Groceries">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="stage"></div>
+<noscript><p style="padding: 24px">Groceries needs JavaScript.</p></noscript>
+
+<dialog id="sync" aria-labelledby="sync-title">
+  <form id="sync-form" autocomplete="on">
+    <h2 id="sync-title">Google Sheet</h2>
+    <p id="sync-info" role="status"></p>
+    <div id="sync-connect">
+      <label for="sync-api">Web app address</label>
+      <input id="sync-api" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      <label for="sync-pass">Passphrase</label>
+      <input id="sync-pass" type="password" autocomplete="current-password">
+      <button type="submit" class="main" id="sync-go">Connect</button>
+    </div>
+    <button type="button" id="sync-now">Save now</button>
+    <button type="button" id="sync-export">Download a copy</button>
+    <button type="button" id="sync-leave">Disconnect and clear this device</button>
+    <button type="button" id="sync-close">Close</button>
+  </form>
+</dialog>
+
+<template id="page">
+<div class="linen shell">
+  <div class="{{ topCls }} top" aria-hidden="true"></div>
+  <main id="scroll" class="scroll">
+    <sc-if value="{{ isToday }}">
+      <div class="beet" style="color: #ffffff; padding: 24px 22px 24px">
+        <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; color: #ecd3df"><span>{{ date }}</span><button type="button" class="status" data-on-click="{{ openSync }}">{{ sync }}</button></div>
+        <div style="font-size: 17px; font-weight: 500; margin-top: 24px">Cook tonight</div>
+        <h1 class="{{ heroIn }}" style="margin: 3px 0 0; font-size: 40px; font-weight: 700; line-height: 1.04; letter-spacing: -.015em">{{ next.name }}</h1>
+        <div style="font-size: 17px; margin-top: 10px; max-width: 325px">{{ next.why }}</div>
+        <div class="{{ plate }}" style="display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px">
+          <sc-for list="{{ next.uses }}" as="c"><span style="display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500"><sc-if value="{{ c.has }}"><span class="lay" style="flex: none; display: block; width: 34px; height: 34px; border-radius: 50%; overflow: hidden"><img src="{{ c.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ c.fit }}"></span></sc-if><sc-if value="{{ c.miss }}"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="flex: none"><circle cx="17.0" cy="17.0" r="15.0" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 3.6" stroke-linecap="round"></circle></svg></sc-if><span>{{ c.name }}</span></span></sc-for>
+        </div>
+        <sc-if value="{{ canCook }}"><button type="button" data-on-click="{{ cook }}" class="linen lay" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 20px; min-height: 56px; color: #681c42; font-size: 18px; font-weight: 700"><svg class="{{ cookSew }}" aria-hidden="true" style="position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#681c42" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ cookLabel }}</button></sc-if>
+      </div>
+      <div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div>
+      <div style="padding: 14px 22px 16px">
+        <h2 style="margin: 0 0 2px; font-size: 17px; font-weight: 700">{{ mealsTitle }}</h2>
+        <sc-if value="{{ noMeals }}"><div class="soft">None added yet.</div></sc-if>
+        <sc-for list="{{ meals }}" as="m">
+          <div style="display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; min-height: 52px; border-bottom: 1px solid #cfcabb"><span style="display: flex; gap: 4px"><sc-for list="{{ m.uses }}" as="c"><sc-if value="{{ c.has }}"><span class="lay" style="flex: none; display: block; width: 24px; height: 24px; border-radius: 50%; overflow: hidden"><img src="{{ c.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ c.fit }}"></span></sc-if><sc-if value="{{ c.miss }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><circle cx="12.0" cy="12.0" r="10.0" fill="none" stroke="#a01f2c" stroke-width="2" stroke-dasharray="5 3.6" stroke-linecap="round"></circle></svg></sc-if></sc-for></span><span style="font-size: 16px; line-height: 1.2">{{ m.name }}</span><span style="font-weight: 600; font-size: 15px; color: {{ m.ink }}; text-align: right; max-width: 104px; line-height: 1.2">{{ m.state }}</span></div>
+        </sc-for>
+        <h2 style="margin: 18px 0 10px; font-size: 17px; font-weight: 700">Snacks in the house</h2>
+        <sc-if value="{{ noSnacks }}"><div class="soft">None added yet.</div></sc-if>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 15px; font-weight: 500; text-align: center">
+          <sc-for list="{{ snackList }}" as="c"><span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><sc-if value="{{ c.has }}"><span class="lay" style="flex: none; display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden"><img src="{{ c.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ c.fit }}"></span></sc-if><sc-if value="{{ c.miss }}"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="flex: none"><circle cx="22.0" cy="22.0" r="20.0" fill="none" stroke="#a01f2c" stroke-width="2" stroke-dasharray="5 3.6" stroke-linecap="round"></circle></svg></sc-if><span>{{ c.name }}</span></span></sc-for>
+        </div>
+        <div style="margin-top: 8px; color: #a01f2c; font-weight: 600; text-align: right">{{ snackGap }}</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isStock }}">
+      <div style="padding: 22px 22px 10px">
+        <h1 style="margin: 0; font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em">{{ stockTitle }}</h1>
+        <sc-if value="{{ noStock }}"><div style="margin-top: 5px; color: #5c564f">Send Claude a receipt, an order or a photo of your fridge to fill it.</div></sc-if>
+        <sc-if value="{{ hasStock }}"><div style="margin-top: 5px; color: #5c564f">How many days each food has left. Tap one to change it.</div></sc-if>
+        <sc-if value="{{ hasStock }}"><div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 58px; column-gap: 10px; margin-top: 12px; font-size: 13px; font-weight: 500; color: #5c564f">
+          <span></span><span style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))"><sc-for list="{{ week }}" as="d"><span style="color: {{ d.ink }}; font-weight: {{ d.weight }}">{{ d.t }}</span></sc-for></span><span></span>
+        </div></sc-if>
+        <sc-for list="{{ rows }}" as="r">
+          <div>
+            <button type="button" data-on-click="{{ r.toggle }}" aria-expanded="{{ r.open }}" style="font: inherit; color: inherit; cursor: pointer; width: 100%; height: 46px; padding: 0; border: 0; background: transparent; box-shadow: inset 0 -1px 0 #cfcabb; display: grid; grid-template-columns: 96px minmax(0, 1fr) 58px; column-gap: 10px; align-items: center; text-align: left">
+              <span style="font-size: 16px; font-weight: 600">{{ r.name }}</span>
+              <span style="position: relative; display: block; height: 46px">
+                <sc-if value="{{ r.shown }}"><span class="{{ r.move }}" style="position: absolute; left: 0; top: 12px; height: 22px; width: {{ r.w }}">
+                  <sc-if value="{{ r.skin }}"><span class="{{ r.end }}" style="position: relative; display: block; width: 100%; height: 22px; overflow: hidden"><span class="skin" style="background-image: url({{ r.src }})"></span><sc-if value="{{ r.turn }}"><img src="./food/turn.webp" alt="" style="position: absolute; right: 0; top: 0; height: 22px; width: 25px"></sc-if></span></sc-if>
+                  <sc-if value="{{ r.egg }}"><span class="eggs" style="display: block; width: 100%; height: 22px"></span></sc-if>
+                </span></sc-if>
+                <svg width="4" height="46" viewBox="0 0 4 46" aria-hidden="true" style="position: absolute; left: {{ shopLeft }}; top: 0"><path d="M2.6 3.5V9.5M2.6 15V21M2.6 26.5V32.5M2.6 38V44" stroke="#2a2320" stroke-opacity=".35" stroke-width="2.6" stroke-linecap="round"></path><path d="M2 2.8V8.8M2 14.3V20.3M2 25.8V31.8M2 37.3V43.3" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"></path><path d="M2 2.8V8.8M2 14.3V20.3M2 25.8V31.8M2 37.3V43.3" stroke="#681c42" stroke-width="2.4" stroke-linecap="round"></path></svg>
+              </span>
+              <span style="font-size: 14px; font-weight: 500; text-align: right; color: {{ r.ink }}">{{ r.qty }}</span>
+            </button>
+            <sc-if value="{{ r.open }}">
+              <div style="padding: 10px 0 14px; border-bottom: 1px solid #cfcabb"><div style="margin-bottom: 10px">{{ r.note }}</div>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><button type="button" data-on-click="{{ r.full }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; min-height: 46px; background: rgba(255,255,255,.65); color: #681c42; font-weight: 600"><svg aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#681c42" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Restocked</button><button type="button" data-on-click="{{ r.used }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; min-height: 46px; background: rgba(255,255,255,.65); color: #681c42; font-weight: 600"><svg aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#681c42" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Ate it all</button><button type="button" data-on-click="{{ r.bin }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; min-height: 46px; background: rgba(255,255,255,.65); color: #a01f2c; font-weight: 600"><svg aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#a01f2c" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Binned it</button></div></div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <sc-if value="{{ hasStock }}"><div style="display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin-top: 12px; font-size: 14px; font-weight: 500">
+          <span style="display: flex; align-items: center; gap: 7px"><span class="turned" style="position: relative; width: 28px; height: 16px; overflow: hidden"><img src="./food/tomatoes.webp" alt="" style="position: absolute; left: 0; top: 0; width: 128px; height: 16px; max-width: none"><img src="./food/turn.webp" alt="" style="position: absolute; right: 0; top: 0; width: 22px; height: 16px"></span>Spoils</span>
+          <span style="display: flex; align-items: center; gap: 7px"><span class="bite" style="width: 28px; height: 16px; overflow: hidden"><img src="./food/yoghurt.webp" alt="" style="width: 128px; height: 16px; max-width: none"></span>Eaten up</span>
+          <span style="display: flex; align-items: center; gap: 7px"><svg width="4" height="20" viewBox="0 0 4 20" aria-hidden="true"><path d="M2 2V8M2 13V18" stroke="#681c42" stroke-width="2.6" stroke-linecap="round"></path></svg>You shop</span>
+        </div></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBuy }}">
+      <div style="padding: 22px 22px 0">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em">{{ buyTitle }}</h1><span style="font-size: 17px; font-weight: 600">{{ total }}</span></div>
+        <div style="margin-top: 8px">
+          <sc-for list="{{ buy }}" as="b">
+            <button type="button" class="{{ b.row }}" data-on-click="{{ b.tick }}" aria-pressed="{{ b.on }}" style="font: inherit; color: inherit; cursor: pointer; width: 100%; min-height: 74px; padding: 10px 0; border: 0; border-bottom: 1px solid #cfcabb; background: transparent; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; text-align: left">
+              <span style="position: relative; display: block; width: 40px; height: 40px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="20" cy="20" r="17.5" fill="rgba(255,255,255,.5)" stroke="#681c42" stroke-width="2.2" stroke-dasharray="6.5 4.5" stroke-linecap="round"></circle></svg><sc-if value="{{ b.on }}"><span class="lay kick" style="position: relative; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden"><img class="pour-in" src="{{ b.src }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ b.fit }}"></span></sc-if></span>
+              <span><span style="display: block; font-size: 19px; font-weight: 600"><span class="ink {{ b.struck }}">{{ b.label }}</span></span><span style="display: block; font-size: 15px; color: #5c564f">{{ b.why }}</span></span>
+              <span style="font-weight: 500">{{ b.price }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ hasTicked }}"><button type="button" data-on-click="{{ putAway }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 14px; min-height: 54px; background: #681c42; color: #ffffff; font-size: 17px; font-weight: 700"><svg aria-hidden="true" style="position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ putLabel }}</button></sc-if>
+        <sc-if value="{{ noList }}"><div style="margin: -4px 0 0; color: #5c564f">Your list builds itself from what runs out.</div></sc-if>
+        <sc-if value="{{ hasPlenty }}"><div style="margin: 16px 0 0"><span style="font-weight: 700">Leave out:</span> {{ plenty }}</div></sc-if>
+        <div style="height: 18px"></div>
+      </div>
+      <div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div>
+      <div style="padding: 14px 22px 20px">
+        <label for="order" style="display: block; font-size: 17px; font-weight: 700">Ordered online?</label>
+        <div style="font-size: 15px; margin: 2px 0 10px; color: #5c564f">{{ inbox }}</div>
+        <textarea id="order" autocomplete="off" rows="3" placeholder="Paste the order here" style="font: inherit; color: inherit; width: 100%; box-sizing: border-box; border: 1.5px solid #8a8274; border-radius: 9px; padding: 11px 12px; background: #ffffff; resize: none; display: block"></textarea>
+        <button type="button" data-on-click="{{ saveOrder }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 10px; min-height: 50px; background: #681c42; color: #ffffff; font-weight: 700"><svg aria-hidden="true" style="position: absolute; left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>Save order</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTrends }}">
+      <div style="padding: 22px 22px 16px">
+        <h1 style="margin: 0; font-size: 31px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em">Last four weeks</h1>
+        <sc-if value="{{ noTrends }}"><div style="margin-top: 5px; color: #5c564f">The first check comes after about four weeks of receipts and photos.</div></sc-if>
+        <sc-if value="{{ hasCheck }}"><div style="margin-top: 5px; color: #5c564f">What your food covered, then your buying habits</div>
+        <div style="margin: 14px -22px 0"><div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25">{{ health.title }}</h2><sc-if value="{{ health.hasScore }}"><span style="flex: none; text-align: right; line-height: 1"><span style="font-size: 38px; font-weight: 700; color: #681c42">{{ health.score }}</span><span style="display: block; font-size: 13px; margin-top: 3px">out of 100</span></span></sc-if></div>
+        <div style="margin-top: 8px"><sc-for list="{{ health.low }}" as="p"><div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 44px; column-gap: 8px; align-items: center; height: 32px; font-size: 15px"><span style="line-height: 1.1">{{ p.name }}</span><span style="position: relative; display: block; height: 32px"><svg width="100%" height="20" aria-hidden="true" style="position: absolute; left: 0; top: 6px; overflow: visible"><rect x="1" y="1" width="99%" height="18" rx="5" fill="rgba(255,255,255,.5)" stroke="#a99f8c" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"></rect></svg><span class="drop" style="position: absolute; left: 0; top: 6px; height: 20px; width: {{ p.w }}"><span style="position: relative; display: block; height: 20px; overflow: hidden; border-radius: 5px"><span class="skin" style="background-image: url({{ p.src }})"></span></span></span></span><span style="text-align: right; font-weight: 600; color: {{ p.ink }}">{{ p.pct }}</span></div></sc-for></div>
+        <sc-for list="{{ health.fixes }}" as="t"><button type="button" data-on-click="{{ t.tap }}" aria-pressed="{{ t.on }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 8px; min-height: 48px; background: {{ t.bg }}; color: {{ t.ink }}; font-weight: 700; transition: background .3s, color .3s"><svg class="{{ t.sew }}" aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="{{ t.line }}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ t.label }}</button></sc-for>
+        <sc-if value="{{ health.hasRest }}"><button type="button" data-on-click="{{ health.toggle }}" aria-expanded="{{ health.open }}" style="font: inherit; cursor: pointer; width: 100%; min-height: 46px; margin-top: 6px; padding: 0; border: 0; background: transparent; color: #681c42; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 4px">{{ health.more }}</button></sc-if>
+        <sc-if value="{{ health.open }}"><div><sc-for list="{{ health.rest }}" as="p"><div style="display: grid; grid-template-columns: 104px minmax(0, 1fr) 44px; column-gap: 8px; align-items: center; height: 32px; font-size: 15px"><span style="line-height: 1.1">{{ p.name }}</span><span style="position: relative; display: block; height: 32px"><svg width="100%" height="20" aria-hidden="true" style="position: absolute; left: 0; top: 6px; overflow: visible"><rect x="1" y="1" width="99%" height="18" rx="5" fill="rgba(255,255,255,.5)" stroke="#a99f8c" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"></rect></svg><span class="drop" style="position: absolute; left: 0; top: 6px; height: 20px; width: {{ p.w }}"><span style="position: relative; display: block; height: 20px; overflow: hidden; border-radius: 5px"><span class="skin" style="background-image: url({{ p.src }})"></span></span></span></span><span style="text-align: right; font-weight: 600; color: {{ p.ink }}">{{ p.pct }}</span></div></sc-for><div style="margin: 8px 0 2px; font-size: 14px; color: #5c564f">{{ health.foot }}</div></div></sc-if></sc-if>
+        <sc-for list="{{ trends }}" as="t">
+          <div style="margin: 16px -22px 0"><div aria-hidden="true" style="height: 15px; background: linear-gradient(#681c42 0 0) 0 4px / 100% 6px no-repeat, linear-gradient(#681c42 0 0) 0 13px / 100% 2px no-repeat"></div></div>
+          <h2 style="margin: 12px 0 8px; font-size: 19px; font-weight: 700; line-height: 1.25">{{ t.title }}</h2>
+          <sc-for list="{{ t.bars }}" as="b">
+            <div style="display: grid; grid-template-columns: 66px minmax(0, 1fr) 62px; column-gap: 8px; align-items: center; height: 31px; font-size: 15px"><span>{{ b.k }}</span>
+              <span style="display: block">
+                <sc-if value="{{ b.isEggs }}"><span class="drop" style="display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); height: 22px"><sc-for list="{{ b.eggs }}" as="e"><img src="{{ e.src }}" alt="" style="width: 22px; height: 22px; margin-left: -4px; max-width: none"></sc-for></span></sc-if>
+                <sc-if value="{{ b.isBar }}"><span class="drop" style="display: block; width: {{ b.w }}"><span class="{{ b.cls }}" style="position: relative; display: block; height: 22px; overflow: hidden"><span class="skin" style="background-image: url({{ b.src }})"></span><sc-if value="{{ b.turn }}"><img src="./food/turn.webp" alt="" style="position: absolute; right: 0; top: 0; width: 80px; height: 22px"></sc-if></span></span></sc-if>
+              </span><span style="text-align: right; font-weight: 600; color: {{ b.ink }}">{{ b.v }}</span></div>
+          </sc-for>
+          <button type="button" data-on-click="{{ t.tap }}" aria-pressed="{{ t.on }}" style="position: relative; font: inherit; cursor: pointer; width: 100%; border: 0; border-radius: 9px; margin-top: 9px; min-height: 48px; background: {{ t.bg }}; color: {{ t.ink }}; transition: background .3s, color .3s; font-weight: 700"><svg class="{{ t.sew }}" aria-hidden="true" style="position: absolute; left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible"><rect width="100%" height="100%" rx="6" fill="none" stroke="{{ t.line }}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round"></rect></svg>{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </main>
+  <nav class="linen bar" aria-label="Screens">
+    <sc-for list="{{ tabs }}" as="t">
+      <button type="button" data-on-click="{{ t.go }}" aria-pressed="{{ t.on }}" style="position: relative; font: inherit; cursor: pointer; min-height: 54px; padding: 0; border: 0; background: transparent; color: {{ t.ink }}; font-size: 16px; font-weight: 600"><svg width="46" height="4" viewBox="0 0 46 4" aria-hidden="true" style="position: absolute; left: 50%; bottom: 6px; margin-left: -23px"><path d="M3 2H11M18 2H27M34 2H43" stroke="{{ t.bar }}" stroke-width="2.6" stroke-linecap="round"></path></svg>{{ t.label }}</button>
+    </sc-for>
+  </nav>
+</div>
+</template>
+<script src="./view.js"></script>
+<script src="./core.js"></script>
+<script src="./store.js"></script>
+<script src="./screen.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
